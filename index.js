@@ -99,6 +99,9 @@ function roundTo(floatNum, precision) {
   return Math.round(floatNum * m) / m;
 }
 
+/** Finite number, or null when the value is missing or not a number. */
+function num(value) { return typeof value === 'number' && Number.isFinite(value) ? value : null; }
+
 /**
  * @param {array} dataSet 
  * @param {string} name   - Specify where the value is if the elements of dataSet is object
@@ -282,6 +285,31 @@ function isCli(importMetaUrl) {
   } catch (e) { return false; }
 }
 
+/**
+ * Parse CLI flags from a `process.argv`-style list.
+ * `--flag` with no following value is `true`; `--key value` stores the string.
+ * Tokens before index 2 (the node binary and script path) are ignored.
+ *
+ * @param {string[]} argv
+ * @returns {Record<string, string|boolean>}
+ */
+function parseArgs(argv) {
+  const args = {};
+  for (let i = 2; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith('--')) continue;
+    const key = a.slice(2);
+    const next = argv[i + 1];
+    if (next == null || next.startsWith('--')) {
+      args[key] = true;
+    } else {
+      args[key] = next;
+      i++;
+    }
+  }
+  return args;
+}
+
 function getIntegerDigits(num) { return (typeof num !== 'number') ? null : num.toString().length; }
 
 function parseCronExpression(expression) {
@@ -301,7 +329,7 @@ module.exports = {
   rootPath: path.join(__dirname, '..'),
   deepCopy, deepCloneFromJson, isDeepStrictEqual, extend,
   bubbleSort, getOrderNumber,
-  roundTo, mean,
+  roundTo, num, mean,
   isEqualArray,
 
   getNestedValue,
@@ -315,5 +343,5 @@ module.exports = {
 
   noneDuplicateArray, createMonthSequence, getMathCombination, getFileExtension, getIntegerDigits,
   parseCronExpression,
-  isCli,
+  isCli, parseArgs,
 };
